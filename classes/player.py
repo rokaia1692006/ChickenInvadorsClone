@@ -3,9 +3,10 @@ import math
 WIDTH = 800
 HEIGHT = 800
 class Player:
-    def __init__(self,actor):
-        self.actors=actor
-        self.frames = ship_frames()
+ 
+    def __init__(self,actors,frames):
+        self.actors=actors
+        self.frames =frames
         self.state="idle"
         self.center=len(frames)// 2
         self.tilt=self.center
@@ -16,24 +17,18 @@ class Player:
         self.laser = 1
         self.chickens = 0
         self.dead = False
-    def ship_frames():
-        frame = {1:10,2:11,3:10,4:2}
-        frames =[]
-        for f in sorted(frame):
-            for n in range (1,frame[f]+1):
-                frames.append(f"sprite-{f}-n")
-        return frames
+   
 
     def user_input(self,keys,dt):
         if self.dead :
             return
         move = False
-        if keys.left and self.actor.x>40:
-            self.actor.x-=self.speed*dt
+        if keys.left and self.actors.x>40:
+            self.actors.x-=self.speed*dt
             self.tilt = max(0,self.tilt-1)
             move =True
-        elif keys.right and self.actor.x<WIDTH-40:
-            self.actor.x+=self.speed*dt
+        elif keys.right and self.actors.x<WIDTH-40:
+            self.actors.x+=self.speed*dt
             self.tilt = min(len(self.frames)-1, self.tilt + 1)
             move =True  
         else:
@@ -41,11 +36,11 @@ class Player:
                 self.tilt += 1
             elif self.tilt > self.center:
                 self.tilt -= 1
-        if keys.up and self.actor.y>40:
-            self.actor.y-=self.speed*dt
+        if keys.up and self.actors.y>40:
+            self.actors.y-=self.speed*dt
             move =True  
-        if keys.down and self.actor.y<HEIGHT-40:
-            self.actor.y+=self.speed*dt
+        if keys.down and self.actors.y<HEIGHT-40:
+            self.actors.y+=self.speed*dt
             move =True  
 
         if (move ):
@@ -53,7 +48,8 @@ class Player:
         
         else:
             self.set_state( "idle") 
-        self.actor.image = self.frames[self.tilt]
+        self.actors.image = self.frames[self.tilt]
+        self.actors.angle = 90
     def set_state(self,state):
         if state != self.state:
             self.state = state
@@ -67,10 +63,9 @@ class Player:
             else:
                     frames = self.move_frames
             self.frame = (self.frame + 1) % len(frames)
-            self.actor.image = frames[self.frame]
+            self.actors.image = frames[self.frame]
 
-    def shoot(self):
-        self.shoot_cooldown = 0.3
+
 
     def eat_chicken(self):
         self.chickens+= 1
@@ -90,4 +85,4 @@ class Player:
         return self.is_destroyed
 
     def draw(self):
-        self.actor.draw()
+        self.actors.draw()
