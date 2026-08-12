@@ -4,9 +4,9 @@ import pgzrun
 from pgzero.builtins import Actor, animate, keyboard
 
 class baseClass:
-    def __init__ (self,layers):
+    def __init__ (self,layers,animations):
         self.layers = layers
-        self.animations = {}
+        self.animations = animations
         self.state = "idle"
         self.frame = 0 
         self.timer = 0 
@@ -15,7 +15,7 @@ class baseClass:
     def set_animations(self,animations):
         self.animations = animations
     def set_state(self,state):
-       if state != self.state & state in self.animations:
+       if state != self.state and state in self.animations:
             self.frame = 0 
             self.state= state
     def set_pos(self,x,y):
@@ -27,14 +27,23 @@ class baseClass:
         self.timer +=dt
         if self.timer >= 0.2:
             self.timer = 0
-            frame = self.animations.get(self.state,{})
-            for name_layer, list_F in state_frames.items():
+            frame = self.animations.get(self.state)
+            for name_layer, list_F in frame.items():
                 self.frame_per_layer(name_layer,list_F)
     def frame_per_layer(self,name_layer,list_F):
-        actor = self.layers[layer_name]
+        actor = self.layers[name_layer]
         index = self.frame % len( list_F)
-        actor.image = list_F(index)
+        actor.image = list_F[index]
     def draw(self):
-        self.actor.draw()
+        for actor in self.layers.values():
+            actor.draw()
+    def get_x(self):
+        return list(self.layers.values())[0].x
+
+    def get_y(self):
+        return list(self.layers.values())[0].y
+    def set_position(self, x, y):
+        for actor in self.layers.values():
+            actor.pos = (x, y)
     
 
