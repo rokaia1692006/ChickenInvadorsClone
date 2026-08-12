@@ -1,6 +1,7 @@
 import pgzrun
 from ui.mainMenu import Menu
 
+
 WIDTH =800
 HEIGHT = 800
 curent_page = "menu"
@@ -29,4 +30,11 @@ def on_mouse_down(pos):
             curent_page = "playing"
         elif user_input == "exit":
             exit()
+        elif user_input == "sound":
+            if menu.sound_on:
+                music.unpause()
+            else:
+                music.pause()
+music.play("background")
+music.set_volume(0.3)
 pgzrun.go()
