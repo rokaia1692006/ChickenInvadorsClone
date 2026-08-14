@@ -8,7 +8,7 @@ def wing_f():
 
 def head_f():
     frames = []
-    for n in range(1, 15):
+    for n in range(1, 14):
         frames.append(f"chickenheads/sprite-1-{n}")
     return frames
 

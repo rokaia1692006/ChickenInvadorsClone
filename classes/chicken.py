@@ -14,7 +14,7 @@ class Chicken(baseClass):
         self.set_position(new_x,self.get_y())
         self.set_state("move")
         if new_x <= self.area[0] or new_x >= self.area[1]:
-            self.direction *=1
+            self.direction *=-1
     def throw_egg(self ,dt):
         self.egg_timer -=dt
         if self.egg_timer <=0:
@@ -22,6 +22,15 @@ class Chicken(baseClass):
             return True
         return False
     def hit(self):
-        self.is_alive = False
+        self.dying = True
+        self.death_timer = 0.4  
         return random.choices(["leg", "nothing"], weights=[50, 50])[0]
-        
+
+    def update_death(self, dt):
+        if self.dying:
+            self.death_timer -= dt
+            if self.death_timer <= 0:
+                self.alive = False
+    def draw(self):
+        for name in ["wings", "clothes", "head"]:
+            self.layers[name].draw()

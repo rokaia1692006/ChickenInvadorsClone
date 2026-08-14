@@ -17,6 +17,9 @@ class Player:
         self.laser = 1
         self.chickens = 0
         self.dead = False
+        self.original_y = self.actors.y
+        self.bounce_timer = 0
+        self.bounce_height = 15
    
 
     def user_input(self,keys,dt):
@@ -47,7 +50,8 @@ class Player:
             self.set_state( "move")
         
         else:
-            self.set_state( "idle") 
+            self.set_state( "idle")
+            self.original_y = self.actors.y
         self.actors.image = self.frames[self.tilt]
         self.actors.angle = 90
     def set_state(self,state):
@@ -56,10 +60,17 @@ class Player:
             self.frame = 0
     def animate(self, dt):
         self.timer += dt
+        if self.state == "idle":
+            self.bounce_timer += dt
+            bounce_offset = math.sin(self.bounce_timer * 4) * self.bounce_height
+            self.actors.y = self.original_y + bounce_offset
+        else:
+            self.actors.y = self.original_y
+        
         if self.timer >= 0.12:
             self.timer = 0
             if self.state == "idle":
-                frames = self.idle_frames  
+                self.frame += self.frame_direction  
             else:
                     frames = self.move_frames
             self.frame = (self.frame + 1) % len(frames)
@@ -72,7 +83,8 @@ class Player:
         if self.chickens >= 5 and self.lives< 3:
             self.lives += 1
             self.chickens = 0
-
+    def is_dead(self):
+        return self.dead
     def powerup(self):
         self.laser= min(self.laser+1,3)
 
@@ -81,8 +93,8 @@ class Player:
         self.laser = max(1,self.laser-1)
         if self.lives <= 0:
             self.set_state("explode")
-            self.is_destroyed = True
-        return self.is_destroyed
+            self.dead = True
+        return self.dead
 
     def draw(self):
         self.actors.draw()

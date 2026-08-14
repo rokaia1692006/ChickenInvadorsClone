@@ -10,26 +10,30 @@ class baseClass:
         self.state = "idle"
         self.frame = 0 
         self.timer = 0 
-        self.x = 0
-        self.y = 0
+        self.base_x = 0
+        self.base_y = 0
+        self.frame_direction = 1
     def set_animations(self,animations):
         self.animations = animations
     def set_state(self,state):
        if state != self.state and state in self.animations:
             self.frame = 0 
             self.state= state
-    def set_pos(self,x,y):
-        self.x= x
-        self.y = y
-        for actor in self.layers.values():
-            layer_actor.pos=(x,y)
+  
     def animate (self,dt):
         self.timer +=dt
-        if self.timer >= 0.2:
+        if self.timer >= 0.1:
             self.timer = 0
-            frame = self.animations.get(self.state)
-            for name_layer, list_F in frame.items():
-                self.frame_per_layer(name_layer,list_F)
+            
+            self.frame += self.frame_direction
+            frames = self.animations.get(self.state)
+            reached_max= max(len(frame) for frame in frames.values())
+            if self.frame >= reached_max -1 or self.frame<=0:
+                self.frame_direction*=-1
+            for name_layer, list_F in frames.items():
+                self.frame_per_layer(name_layer, list_F)
+      
+          
     def frame_per_layer(self,name_layer,list_F):
         actor = self.layers[name_layer]
         index = self.frame % len( list_F)
@@ -38,12 +42,15 @@ class baseClass:
         for actor in self.layers.values():
             actor.draw()
     def get_x(self):
-        return list(self.layers.values())[0].x
+        return self.base_x
+
 
     def get_y(self):
-        return list(self.layers.values())[0].y
+        return self.base_y
     def set_position(self, x, y):
-        for actor in self.layers.values():
-            actor.pos = (x, y)
-    
-
+        self.base_x = x
+        self.base_y = y
+        offsets = {"head": (0, -45), "wings": (0, 0), "clothes": (0, 0)}
+        for name, actor in self.layers.items():
+            offset_x, offset_y = offsets.get(name, (0, 0))
+            actor.pos = (x + offset_x, y + offset_y)
