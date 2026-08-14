@@ -219,6 +219,8 @@ def on_mouse_down(pos):
                 music.stop()
                 sounds.gameover.stop()
                 reset_game()
+                music.play("background")
+                music.set_volume(0.12)
                 current_page = "playing"
             elif action == "exit":
                 exit()
@@ -228,6 +230,8 @@ def on_mouse_down(pos):
                 music.stop()
                 sounds.victory.stop()
                 reset_game()
+                music.play("background")
+                music.set_volume(0.12)
                 current_page = "playing"
             elif action == "exit":
                 exit()
