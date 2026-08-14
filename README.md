@@ -77,17 +77,3 @@ game/
 ├── sounds/
 └── README.md
 ```
-
-## Audio
-
-Sound files are stored in the `sounds/` directory. Background music is handled by the `music` module.
-
-## Converting audio files
-
-Use the included script to convert MP3 files to OGG if needed:
-
-```bash
-./venv/bin/python convert_mp3_to_ogg.py sounds/splat.mp3
-```
-
-
