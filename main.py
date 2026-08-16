@@ -154,7 +154,7 @@ def update(dt):
             for chicken in chickens:
                 if chicken.alive and laser.actor.colliderect(chicken.layers["clothes"]):
                     drop = chicken.hit()
-                    chickens.remove(chicken)
+                    
                     play_sound("cluck")
                     hits.append(laser)
                     if drop == "leg":
@@ -163,6 +163,7 @@ def update(dt):
                         legs.append(Leg(l_actor))
                     break
         lasers[:] = [laser for laser in lasers if laser not in hits]
+        chickens[:] = [c for c in chickens if not getattr(c, "dying", False)]
         for egg in eggs:
             if not player.is_dead() and player.actors.colliderect(egg.actor):
                 destroyed = player.damage()
