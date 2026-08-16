@@ -7,6 +7,7 @@ class Chicken(baseClass):
         self.speed = speed
         self.direction  = random.choice([-1, 1])
         self.alive = True
+        self.dying = False 
         self.egg_timer = random.uniform(1.5, 3.0)
         self.frame = random.randint(0, 10)
     def movement (self,dt):

@@ -12,7 +12,7 @@ from classes.chicken import Chicken
 from classes.egg import Egg
 from classes.chickenF import wing_f, head_f, clothe_f, random_cloth
 from classes.leg import Leg
-
+sound_on = True
 legs = []
 eggs = []
 lasers = []
@@ -31,7 +31,9 @@ all_wing = wing_f()
 idle_wing = all_wing[:5]
 move_wing = all_wing
 all_head = head_f()
-
+def play_sound(name):
+    if sound_on:
+        getattr(sounds, name).play()
 
 def make_chicken(x, y, zone):
     chosen_group = random_cloth()
@@ -125,11 +127,11 @@ def update(dt):
     
     if current_page == "playing" and player.is_dead():
         current_page = "gameover"
-        sounds.gameover.play()
+        play_sound("gameover")
     
     if current_page == "playing" and all(not chicken.alive for chicken in chickens):
         current_page = "victory"
-        sounds.victory.play()
+        play_sound("victory")
     
     if current_page == "playing":
         background_y +=60*dt
@@ -142,7 +144,7 @@ def update(dt):
                 if chicken.throw_egg(dt):
                     egg_actor = Actor("egg")
                     egg_actor.pos = (chicken.get_x(), chicken.get_y())
-                    sounds.eggdrop.play()
+                    play_sound("eggdrop")
                     eggs.append(Egg(egg_actor))
             
 
@@ -153,7 +155,7 @@ def update(dt):
                 if chicken.alive and laser.actor.colliderect(chicken.layers["clothes"]):
                     drop = chicken.hit()
                     chickens.remove(chicken)
-                    sounds.cluck.play()
+                    play_sound("cluck")
                     hits.append(laser)
                     if drop == "leg":
                         l_actor = Actor("chickenleg")
@@ -166,16 +168,16 @@ def update(dt):
                 destroyed = player.damage()
                 eggs.remove(egg)
                 if destroyed:
-                    sounds.explosion.play()
+                    play_sound("explosion")
                 else :
-                    sounds.splat.play()
+                    play_sound("splat")
 
                 break
         for leg in legs:
             if player.actors.colliderect(leg.actor):
                 if player.actors.colliderect(leg.actor):
                     game.increas_score(10)
-                    sounds.eating3.play()
+                    play_sound("eating3")
                     legs.remove(leg)
                     break
         for egg in eggs:
@@ -190,7 +192,7 @@ def update(dt):
         legs[:] = [leg for leg in legs if not leg.off_screen(HEIGHT)]
 
 def on_mouse_down(pos):
-    global current_page
+    global current_page, sound_on
     if current_page == "menu":
         user_input = menu.Clicking(pos)
         if user_input == "start":
@@ -198,43 +200,49 @@ def on_mouse_down(pos):
         elif user_input == "exit":
             exit()
         elif user_input == "sound":
-            if menu.sound_on:
+            sound_on = menu.sound_on
+            if sound_on:
                 music.unpause()
             else:
                 music.pause()
     elif current_page == "paused":
-            action = puase_menu.click(pos)
-            if action == "resume":
-                current_page = "playing"
-            elif action == "exit":
-                exit()
-            elif action == "sound":
-                if puase_menu.sound_on:
-                    music.unpause()
-                else:
-                    music.pause()
+        action = puase_menu.click(pos)
+        if action == "resume":
+            current_page = "playing"
+        elif action == "exit":
+            exit()
+        elif action == "sound":
+            sound_on = puase_menu.sound_on
+            if sound_on:
+                music.unpause()
+            else:
+                music.pause()
     elif current_page == "gameover":
-            action = game_over_menu.click(pos)
-            if action == "play_again":
-                music.stop()
-                sounds.gameover.stop()
-                reset_game()
-                music.play("background")
-                music.set_volume(0.12)
-                current_page = "playing"
-            elif action == "exit":
-                exit()
+        action = game_over_menu.click(pos)
+        if action == "play_again":
+            music.stop()
+            sounds.gameover.stop()
+            reset_game()
+            music.play("background")
+            music.set_volume(0.12)
+            if not sound_on:
+                music.pause()
+            current_page = "playing"
+        elif action == "exit":
+            exit()
     elif current_page == "victory":
-            action = you_win_menu.click(pos)
-            if action == "play_again":
-                music.stop()
-                sounds.victory.stop()
-                reset_game()
-                music.play("background")
-                music.set_volume(0.12)
-                current_page = "playing"
-            elif action == "exit":
-                exit()
+        action = you_win_menu.click(pos)
+        if action == "play_again":
+            music.stop()
+            sounds.victory.stop()
+            reset_game()
+            music.play("background")
+            music.set_volume(0.12)
+            if not sound_on:
+                music.pause()
+            current_page = "playing"
+        elif action == "exit":
+            exit()
 def on_key_down(key):
     global current_page
     if key == keys.ESCAPE:
@@ -246,7 +254,7 @@ def on_key_down(key):
         laser_actor = Actor("laser")
         laser_actor.pos = (player.actors.x +70 , player.actors.y - 40)
         lasers.append(Laser(laser_actor))
-        sounds.laser.play()
+        play_sound("laser")
 music.play("background")
 music.set_volume(0.12)
 pgzrun.go()
