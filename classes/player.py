@@ -72,7 +72,7 @@ class Player:
             if self.state == "idle":
                 self.frame += self.frame_direction  
             else:
-                    frames = self.move_frames
+                    frames = self.frames
             self.frame = (self.frame + 1) % len(frames)
             self.actors.image = frames[self.frame]
 
